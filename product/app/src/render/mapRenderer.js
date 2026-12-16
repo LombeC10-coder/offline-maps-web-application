@@ -380,10 +380,11 @@ function renderPois(ctx, poiList, view, viewport, poiFilters = {}, selectedPOI =
   for (const poi of poiList) {
     if (!poi) continue;
     if (typeof poi.x !== "number" || typeof poi.y !== "number") continue;
-    if (!isPoiTypeVisible(poi, poiFilters)) continue;
+    const isSelected = selectedPOI === poi;
+    if (!isPoiTypeVisible(poi, poiFilters) && !isSelected) continue;
     if (!isPoiInViewport(poi, viewport, padWorld)) continue;
 
-    const isSelected = selectedPOI && selectedPOI.id === poi.id;
+
 
     if (!shouldRenderPoiMarker(poi, view.scale) && !isSelected) continue;
 

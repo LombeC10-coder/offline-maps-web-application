@@ -469,3 +469,29 @@ body {
     bottom: 14px;
   }
 }
+/* Optional AI assistant, separate from ordinary instant search. */
+.ai-search {
+  margin-top: 8px;
+  max-width: min(380px, 75vw);
+  background: #fff;
+  border: 1px solid #d6d0c4;
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 6px 18px #0001;
+  color: #222;
+}
+.ai-search summary { cursor: pointer; font-weight: 600; }
+.ai-search form { display: grid; gap: 7px; margin-top: 8px; }
+.ai-search label, #aiStatus { font-size: 0.85rem; }
+.ai-search input, .ai-search button {
+  font: inherit;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d6d0c4;
+  border-radius: 8px;
+}
+.ai-search button { background: #f4f1ea; cursor: pointer; text-align: left; }
+.ai-search button:disabled { opacity: .6; cursor: wait; }
+#aiStatus { margin: 8px 0 0; }
+#aiStatus:empty { display: none; }
+#aiResults { display: grid; gap: 4px; max-height: 28vh; overflow-y: auto; }

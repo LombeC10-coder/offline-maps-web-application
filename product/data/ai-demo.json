@@ -1,0 +1,13 @@
+{
+  "roads": [
+    {"id":"demo-road","highway":"primary","name":"Demo Road","points":[{"x":0,"y":0},{"x":1000,"y":1000}]}
+  ],
+  "pois": [
+    {"id":"demo-cafe","name":"Example Coffee","category":"cafe","x":200,"y":250},
+    {"id":"demo-pharmacy","name":"Example Chemist","category":"pharmacy","x":400,"y":350},
+    {"id":"demo-memorial","name":"Example Memorial","category":"memorial","x":700,"y":600},
+    {"id":"demo-supermarket","name":"Example Grocery","category":"supermarket","x":900,"y":800}
+  ],
+  "labels": [],
+  "areas": []
+}

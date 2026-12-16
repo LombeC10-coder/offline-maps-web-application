@@ -1,60 +1,24 @@
-const CACHE_NAME = "offline-maps-shell-v7";
-
+// Cache the entire app shell, but never intercept local inference requests.
+const CACHE_NAME = "offline-maps-shell-v8";
+const BASE = new URL("./", self.location.href);
 const ASSETS = [
-  "/product/app/",
-  "/product/app/index.html",
-  "/product/app/styles/main.css",
-  "/product/app/src/main.js",
-  "/product/app/src/ui/fileLoader.js",
-  "/product/app/src/map/osmParser.js"
-];
-
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+  "./", "index.html", "styles/main.css", "src/main.js",
+  "src/ui/fileLoader.js", "src/map/osmParser.js", "src/map/poiExtractor.js",
+  "src/map/poiCategories.js", "src/map/spatialIndex.js", "src/geo/projection.js",
+  "src/render/mapRenderer.js", "src/render/viewFit.js", "src/worker/osmParseWorker.js",
+  "src/ai/client.js", "src/ai/actions.js", "src/ai/assistant.js",
+].map(path => new URL(path, BASE).href);
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) =>
-          key !== CACHE_NAME ? caches.delete(key) : null
-        )
-      )
-    )
-  );
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith("offline-maps-shell-") && key !== CACHE_NAME)
+    .map(key => caches.delete(key)))));
 });
-
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-
-  event.respondWith(
-    caches.match(url.pathname).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(event.request).catch(() => {
-        if (event.request.mode === "navigate") {
-          return caches.match("/product/app/index.html");
-        }
-        return new Response("", { status: 504, statusText: "Offline" });
-      });
-    })
-  );
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || !ASSETS.includes(request.url)) return;
+  event.respondWith(caches.open(CACHE_NAME).then(async cache =>
+    (await cache.match(request)) || fetch(request)));
 });
-
-
-
-self.addEventListener("install", (event) => {
-  console.log("[SW] Installing…", ASSETS);
-
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => console.log("[SW] Cached all assets ✅"))
-      .catch((err) => console.error("[SW] cache.addAll failed ❌", err))
-  );
-});
-

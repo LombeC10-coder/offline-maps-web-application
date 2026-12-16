@@ -2,6 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const sax = require("sax");
 
+async function main() {
+const { classifyPoi } = await import("../product/app/src/map/poiCategories.js");
+
 // -----------------------------
 // 1. Choose input and output
 // -----------------------------
@@ -36,14 +39,6 @@ function isUsefulHighway(highway) {
     "path",
     "track",
   ].includes(highway);
-}
-
-function isUsefulPoi(tags) {
-  return (
-    tags.amenity === "cafe" ||
-    tags.historic === "monument" ||
-    tags.aeroway === "aerodrome"
-  );
 }
 
 function isUsefulLabel(tags) {
@@ -113,7 +108,8 @@ parser.on("closetag", (tagName) => {
       lon: currentNode.lon,
     });
 
-    if (isUsefulPoi(currentNode.tags)) {
+    const category = classifyPoi(currentNode.tags);
+    if (category) {
       const { x, y } = project(currentNode.lat, currentNode.lon);
 
       pois.push({
@@ -121,11 +117,11 @@ parser.on("closetag", (tagName) => {
         x,
         y,
         name: currentNode.tags.name || "",
-        category:
-          currentNode.tags.amenity ||
-          currentNode.tags.historic ||
-          currentNode.tags.aeroway ||
-          "poi",
+        category,
+        source: "node",
+        lat: currentNode.lat,
+        lon: currentNode.lon,
+        tags: currentNode.tags,
       });
     }
 
@@ -168,6 +164,16 @@ parser.on("closetag", (tagName) => {
       }
     }
 
+    const category = classifyPoi(currentWay.tags);
+    const coord = currentWay.nodeRefs.map(ref => nodes.get(ref)).find(Boolean);
+    if (category && coord) {
+      const { x, y } = project(coord.lat, coord.lon);
+      pois.push({
+        id: currentWay.id, x, y, category, source: "way",
+        name: currentWay.tags.name || "", lat: coord.lat, lon: coord.lon,
+        tags: currentWay.tags,
+      });
+    }
     currentWay = null;
   }
 });
@@ -201,3 +207,5 @@ parser.on("error", (err) => {
 // -----------------------------
 console.log(`Reading: ${inputPath}`);
 fs.createReadStream(inputPath, { encoding: "utf8" }).pipe(parser);
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

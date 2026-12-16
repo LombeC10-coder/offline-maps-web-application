@@ -1,3 +1,4 @@
+import { classifyPoi, canonicalCategory } from "./poiCategories.js";
 import { projectLonLat } from "../geo/projection.js";
 
 function extractPlaceLabels(nodeList) {
@@ -442,7 +443,10 @@ function parseProcessedJson(jsonText) {
     name: poi.name || "",
     x: poi.x,
     y: poi.y,
-    category: poi.category || "poi",
+    category: classifyPoi(poi.tags || {}) || canonicalCategory(poi.category || poi.type || "poi"),
+    source: poi.source || "processed",
+    lat: poi.lat,
+    lon: poi.lon,
     tags: poi.tags || {},
   }));
 
