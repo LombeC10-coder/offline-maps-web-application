@@ -1,20 +1,6 @@
 // product/app/src/map/poiExtractor.js
 
-function classifyPoi(tags = {}) {
-  if (tags.amenity === "cafe") {
-    return "cafe";
-  }
-
-  if (tags.historic === "monument") {
-    return "monument";
-  }
-
-  if (tags.tourism === "attraction") {
-    return "attraction";
-  }
-
-  return null;
-}
+import { classifyPoi } from "./poiCategories.js";
 
 function makeNodePoi(node, type) {
   return {

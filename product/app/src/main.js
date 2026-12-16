@@ -1,5 +1,6 @@
 // src/main.js
 
+import { setupAssistant } from "./ai/assistant.js";
 import { setupFileLoader, setLoadStatus, setSummary } from "./ui/fileLoader.js";
 import { parseOSMFile } from "./map/osmParser.js";
 import { renderMap } from "./render/mapRenderer.js";
@@ -118,13 +119,18 @@ function updateLandmarkPopup() {
   const meta = landmarkMetadata[activeLandmarkPopup.name] || null;
   const type = getPoiType(activeLandmarkPopup);
 
-  landmarkPopupEl.innerHTML = `
-    <h4>${activeLandmarkPopup.name || "Unnamed landmark"}</h4>
-    <div class="meta">${type}</div>
-    <p>${meta?.summary || "No additional description available."}</p>
-    ${meta?.period ? `<p><strong>Period:</strong> ${meta.period}</p>` : ""}
-    ${meta?.significance ? `<p><strong>Significance:</strong> ${meta.significance}</p>` : ""}
-  `;
+  landmarkPopupEl.replaceChildren();
+  const addText = (tag, text, className) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    landmarkPopupEl.append(element);
+  };
+  addText("h4", activeLandmarkPopup.name || "Unnamed landmark");
+  addText("div", type, "meta");
+  addText("p", meta?.summary || "No additional description available.");
+  if (meta?.period) addText("p", `Period: ${meta.period}`);
+  if (meta?.significance) addText("p", `Significance: ${meta.significance}`);
 
   landmarkPopupEl.style.left = `${screenPos.x + 18}px`;
   landmarkPopupEl.style.top = `${screenPos.y - 10}px`;
@@ -423,6 +429,9 @@ if (spatialIndex && !DEBUG_FLAGS.disableSpatialIndex) {
   console.log("renderCurrentMap visible labels:", renderResult.labelList.length);
 }
 
+  if (selectedPOI && !renderResult.poiList?.includes(selectedPOI)) {
+    renderResult = { ...renderResult, poiList: [...(renderResult.poiList || []), selectedPOI] };
+  }
   renderMap(renderResult, view, {
     selectedNode,
     selectedPOI,
@@ -497,16 +506,19 @@ function showSearchResults(results) {
     return;
   }
 
-  searchResultsEl.innerHTML = results
-    .map(
-      (item, index) => `
-        <div class="search-result-item" data-index="${index}">
-          <div class="search-result-title">${item.name}</div>
-          <div class="search-result-meta">${item.kind} • ${item.type}</div>
-        </div>
-      `
-    )
-    .join("");
+  searchResultsEl.replaceChildren(...results.map((item, index) => {
+    const row = document.createElement("div");
+    row.className = "search-result-item";
+    row.dataset.index = String(index);
+    const title = document.createElement("div");
+    title.className = "search-result-title";
+    title.textContent = item.name;
+    const meta = document.createElement("div");
+    meta.className = "search-result-meta";
+    meta.textContent = `${item.kind} • ${item.type}`;
+    row.append(title, meta);
+    return row;
+  }));
 
   searchResultsEl.classList.add("visible");
 }
@@ -520,6 +532,7 @@ function hideSearchResults() {
 function focusOnSearchResult(item) {
   if (!item || !canvas) return;
 
+  activeLandmarkPopup = null;
   const targetX = item.x;
   const targetY = -item.y;
   
@@ -990,6 +1003,11 @@ document.addEventListener("click", (e) => {
    File Loading
 ---------------------------- */
 
+const assistant = setupAssistant({
+  getDataset: () => lastResult,
+  focus: focusOnSearchResult,
+});
+
 setupFileLoader({
   onFileSelected: async (file) => {
     try {
@@ -1057,6 +1075,7 @@ setupFileLoader({
       spatialIndex = buildSpatialIndex(filteredForIndex, { cellSize: 2000 });
       logStageTime("buildSpatialIndex", spatialIndexStart);
       
+      assistant.reset();
       lastResult = result;
 
       selectedNode = null;
@@ -1114,3 +1133,9 @@ setupFileLoader({
     }
   },
 });
+// Cache the shell when served from a secure local origin. AI requests bypass it.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(error => {
+    console.warn("Offline shell could not be registered:", error);
+  });
+}

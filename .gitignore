@@ -22,3 +22,8 @@ npm-debug.log*
 
 # Cache
 .cache/
+
+# Local Python environment
+.venv/
+__pycache__/
+*.pyc

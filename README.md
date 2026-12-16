@@ -10,6 +10,10 @@ The application allows users to load OpenStreetMap-style map data and render it 
 
 The project was developed through a series of prototypes and experiments before being structured into a working offline map application.
 
+## Optional local AI assistant
+
+Use plain-English POI searches through a local FastAPI + Ollama service. The existing map works without the AI service. See [setup, architecture and evaluation instructions](ai_backend/README.md).
+
 ## Features
 
 - Browser-based offline map prototype

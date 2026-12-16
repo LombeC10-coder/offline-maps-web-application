@@ -27,6 +27,16 @@
         />
         <div id="searchResults" class="search-results"></div>
       </div>
+      <details class="ai-search">
+        <summary>Ask AI (local)</summary>
+        <form id="aiSearchForm">
+          <label for="aiQuery">Search the loaded map in plain English</label>
+          <input id="aiQuery" maxlength="500" required placeholder="Find coffee shops" autocomplete="off" />
+          <button id="aiSubmit" type="submit">Search</button>
+        </form>
+        <p id="aiStatus" role="status" aria-live="polite"></p>
+        <div id="aiResults"></div>
+      </details>
     </div>
 
     <!-- Top-right actions -->
